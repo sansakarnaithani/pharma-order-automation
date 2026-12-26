@@ -72,6 +72,52 @@ Core order management, status-based automation and email notification workflows 
 ### 4. n8n Automation Workflow
 ![n8n Workflow](Screenshots/04-n8n-workflow.png)
 
+## Key Features
+
+- Order creation and management using Zoho Creator.
+- Automatic Next Action updates based on order status.
+- Real-time order data transfer using REST APIs and webhooks.
+- Status-based workflow routing using n8n Switch node.
+- Automated email notifications for different order statuses.
+- Fallback handling for unexpected order statuses.
+- Order tracking through the All Orders report.
+
+## Technologies Used
+
+- **Zoho Creator:** Order management forms, reports and workflows.
+- **Deluge:** Business logic and API integration.
+- **n8n:** Workflow automation and status-based routing.
+- **REST API:** Communication between Zoho Creator and n8n.
+- **Webhooks:** Triggering automated workflows.
+- **Gmail:** Automated email notifications.
+- **Git and GitHub:** Version control and project hosting.
+
+## Workflow Explanation
+
+1. An employee creates an order using the Zoho Creator Add Order form.
+2. Zoho Creator generates a unique Order ID.
+3. The Status field determines the Next Action automatically.
+4. A Deluge script sends order data as JSON through a webhook.
+5. n8n receives and processes the order information.
+6. The Switch node checks the order status and routes the data.
+7. Gmail sends the corresponding automated notification.
+8. Unexpected statuses are handled through a fallback route.
+
+## Current Limitations
+
+- Customer-facing order placement is not implemented.
+- Payment verification is handled manually.
+- Customer email notifications are not implemented.
+- Production-grade authentication and access controls require further configuration.
+
+## Future Improvements
+
+- Customer-facing order submission portal.
+- Payment gateway integration.
+- Department-specific notification routing.
+- Advanced error logging and monitoring.
+- Role-based access control.
+
 ## Author
 
 Sanskar Naithani
