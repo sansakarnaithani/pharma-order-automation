@@ -1,0 +1,469 @@
+{
+  "name": "Pharma Order Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "YOUR_WEBHOOK_PATH",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -64,
+        80
+      ],
+      "id": "b21c0f73-6118-4275-8df8-84cc91892afa",
+      "name": "Webhook",
+      "webhookId": "YOUR_WEBHOOK_PATH"
+    },
+    {
+      "parameters": {
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        192,
+        80
+      ],
+      "id": "92495b90-64cd-4219-98d5-33b4182ec59e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.status }}",
+                    "rightValue": "Pending",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "464e6bf2-24e0-4402-8d80-d27c208888e4"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Pending"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "eed7f0d2-a7ee-47d5-95a1-02e161633bcc",
+                    "leftValue": "={{ $json.body.status }}",
+                    "rightValue": "Confirmed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Confirmed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "639e72f5-2d88-4e14-bda3-0e369cc96969",
+                    "leftValue": "={{ $json.body.status }}",
+                    "rightValue": "Processing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Processing"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "98c36713-b862-44c7-9c68-4cc78ddf60de",
+                    "leftValue": "={{ $json.body.status }}",
+                    "rightValue": "Dispatched",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Dispatched"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "86e93789-d4ce-430a-97d9-c7b0ef869f48",
+                    "leftValue": "={{ $json.body.status }}",
+                    "rightValue": "Delivered",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Delivered"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "9f2da9bd-a9e3-4249-98ec-ec75ae3b5294",
+                    "leftValue": "={{ $json.body.status }}",
+                    "rightValue": "Cancelled",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cancelled"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "0f272a42-59d6-4ec7-9948-726dac1e1d33",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-team@example.com",
+        "subject": "=New Pending Pharma Order - {{ $json.body.order_id }} {{ $json.body.customer_name }}",
+        "message": "=<h2> New Pending Pharma Order </h2>\n\n<p> A new Pharma Order Requires Attention!</p>\n\n<p><b>Order ID:</b>{{ $json.body.order_id }}</p>\n<p><b>Customer:</b >{{ $json.body.customer_name }}</p>\n<p><b>Phone:</b> {{ $json.body.phone_number }}</p>\n<p><b>Product:</b> {{ $json.body.product_ordered }}</p>\n<p><b>Quantity:</b> {{ $json.body.quantity }}</p>\n<p><b>Delivery Address:</b> {{ $json.body.delivery_address }}</p>\n<p><b>Order Date:</b> {{ $json.body.order_date }}</p>\n<p><b>Status:</b> {{ $json.body.status }}</p>\n<p><b>Next Action:</b> {{ $json.body.next_action }}</p>\n\n<hr>\n\n<p>Please Review This Order And Take The Necessary Action</p>\n\n<p><b>PHARMA ORDER MANAGEMENT SYSTEM</b></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        976,
+        -272
+      ],
+      "id": "0032a956-3499-4210-b5d8-6794a697c136",
+      "name": "Send a message",
+      "webhookId": "337cfa56-f72d-4ee5-9136-c1198c369153",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "your-team@example.com",
+        "subject": "=New Confirmed Order - {{ $json.body.order_id }} {{ $json.body.customer_name }}",
+        "message": "=<h2>New Confirmed Order</h2>\n\n<p>A pharma order has been confirmed.</p>\n\n<p><b>Order ID:</b> {{ $json.body.order_id }}</p>\n<p><b>Customer Name:</b> {{ $json.body.customer_name }}</p>\n<p><b>Phone:</b> {{ $json.body.phone_number }}</p>\n<p><b>Product:</b> {{ $json.body.product_ordered }}</p>\n<p><b>Quantity:</b> {{ $json.body.quantity }}</p>\n<p><b>Delivery Address:</b> {{ $json.body.delivery_address }}</p>\n<p><b>Order Date:</b> {{ $json.body.order_date }}</p>\n<p><b>Status:</b> {{ $json.body.status }}</p>\n<p><b>Next Action:</b> {{ $json.body.next_action }}</p>\n\n<hr>\n\n<p>Please review the order and proceed with the next action.</p>\n\n<p><b>PHARMA ORDER MANAGEMENT SYSTEM</b></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        -160
+      ],
+      "id": "3dcede42-54bd-4624-bea6-615724c41ea0",
+      "name": "Send a message1",
+      "webhookId": "2188f6f6-01a4-4fab-bbab-50c018232ee7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "your-team@example.com",
+        "subject": "=Order Now Processing - {{ $json.body.order_id }} {{ $json.body.customer_name }}",
+        "message": "=<h2>New Processing Order</h2>\n\n<p>A new Pharma Order Is Being Processed.</p>\n\n<p><b>Order ID:</b> {{ $json.body.order_id }}</p>\n<p><b>Customer Name:</b> {{ $json.body.customer_name }}</p>\n<p><b>Phone:</b> {{ $json.body.phone_number }}</p>\n<p><b>Product:</b> {{ $json.body.product_ordered }}</p>\n<p><b>Quantity:</b> {{ $json.body.quantity }}</p>\n<p><b>Delivery Address:</b> {{ $json.body.delivery_address }}</p>\n<p><b>Order Date:</b> {{ $json.body.order_date }}</p>\n<p><b>Status:</b> {{ $json.body.status }}</p>\n<p><b>Next Action:</b> {{ $json.body.next_action }}</p>\n\n<hr>\n\n<p>Please monitor the order processing progress.</p>\n\n<p><b>PHARMA ORDER MANAGEMENT SYSTEM</b></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1232,
+        -32
+      ],
+      "id": "9586c613-385d-4956-ae7b-339edeb039fb",
+      "name": "Send a message2",
+      "webhookId": "52a7cf1f-0f5f-457d-b87f-ac6cc623cc1b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "your-team@example.com",
+        "subject": "=Order Dispatched - {{ $json.body.order_id }} {{ $json.body.customer_name }}",
+        "message": "=<h2>New Dispatched Order</h2>\n\n<p>A new Pharma Order Has Been Dispatched.</p>\n\n<p><b>Order ID:</b> {{ $json.body.order_id }}</p>\n<p><b>Customer Name:</b> {{ $json.body.customer_name }}</p>\n<p><b>Phone:</b> {{ $json.body.phone_number }}</p>\n<p><b>Product:</b> {{ $json.body.product_ordered }}</p>\n<p><b>Quantity:</b> {{ $json.body.quantity }}</p>\n<p><b>Delivery Address:</b> {{ $json.body.delivery_address }}</p>\n<p><b>Order Date:</b> {{ $json.body.order_date }}</p>\n<p><b>Status:</b> {{ $json.body.status }}</p>\n<p><b>Next Action:</b> {{ $json.body.next_action }}</p>\n\n<hr>\n\n<p>Please track the shipment and delivery progress.</p>\n\n<p><b>PHARMA ORDER MANAGEMENT SYSTEM</b></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1376,
+        80
+      ],
+      "id": "858c1c24-68ab-43fb-ad09-2499bbc4b37f",
+      "name": "Send a message3",
+      "webhookId": "74239710-110c-4473-bcef-f87cc775dea4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "your-team@example.com",
+        "subject": "=Order Delivered - {{ $json.body.order_id }} {{ $json.body.customer_name }}",
+        "message": "=<h2>New Delivered Order</h2>\n\n<p>Order Successfully Delivered</p>\n\n<p><b>Order ID:</b> {{ $json.body.order_id }}</p>\n<p><b>Customer Name:</b> {{ $json.body.customer_name }}</p>\n<p><b>Phone:</b> {{ $json.body.phone_number }}</p>\n<p><b>Product:</b> {{ $json.body.product_ordered }}</p>\n<p><b>Quantity:</b> {{ $json.body.quantity }}</p>\n<p><b>Delivery Address:</b> {{ $json.body.delivery_address }}</p>\n<p><b>Order Date:</b> {{ $json.body.order_date }}</p>\n<p><b>Status:</b> {{ $json.body.status }}</p>\n<p><b>Next Action:</b> {{ $json.body.next_action }}</p>\n\n<hr>\n\n<p>The order has reached its delivery stage. Please update the records if required.</p>\n\n<p><b>PHARMA ORDER MANAGEMENT SYSTEM</b></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1232,
+        208
+      ],
+      "id": "5624a809-25f4-48e2-a5b4-67c7a3854591",
+      "name": "Send a message4",
+      "webhookId": "d450f954-f82e-414f-a119-f59ca9319e52",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "your-team@example.com",
+        "subject": "=Order Cancelled - {{ $json.body.order_id }} {{ $json.body.customer_name }}",
+        "message": "=<h2>New Cancelled Order</h2>\n\n<p>A new Pharma Order Has Been Cancelled</p>\n\n<p><b>Order ID:</b> {{ $json.body.order_id }}</p>\n<p><b>Customer Name:</b> {{ $json.body.customer_name }}</p>\n<p><b>Phone:</b> {{ $json.body.phone_number }}</p>\n<p><b>Product:</b> {{ $json.body.product_ordered }}</p>\n<p><b>Quantity:</b> {{ $json.body.quantity }}</p>\n<p><b>Delivery Address:</b> {{ $json.body.delivery_address }}</p>\n<p><b>Order Date:</b> {{ $json.body.order_date }}</p>\n<p><b>Status:</b> {{ $json.body.status }}</p>\n<p><b>Next Action:</b> {{ $json.body.next_action }}</p>\n\n<hr>\n\n<p>Please review the cancellation and update the records accordingly.</p>\n\n<p><b>PHARMA ORDER MANAGEMENT SYSTEM</b></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1088,
+        320
+      ],
+      "id": "047ee6e3-f3e2-4056-be30-5b2709aac70c",
+      "name": "Send a message5",
+      "webhookId": "20ac3cf0-2453-4928-b87d-59e7c65aa974",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "your-team@example.com",
+        "subject": "=Unexpected Status! {{ $json.body.order_id }} {{ $json.body.customer_name }}",
+        "message": "=<h2>Check out this Unexpected Status</h2>\n\n<p>A new Pharma Order Has An Unexpected Status</p>\n\n<p><b>Order ID:</b> {{ $json.body.order_id }}</p>\n<p><b>Customer Name:</b> {{ $json.body.customer_name }}</p>\n<p><b>Phone:</b> {{ $json.body.phone_number }}</p>\n<p><b>Product:</b> {{ $json.body.product_ordered }}</p>\n<p><b>Quantity:</b> {{ $json.body.quantity }}</p>\n<p><b>Delivery Address:</b> {{ $json.body.delivery_address }}</p>\n<p><b>Order Date:</b> {{ $json.body.order_date }}</p>\n<p><b>Status:</b> {{ $json.body.status }}</p>\n<p><b>Next Action:</b> {{ $json.body.next_action }}</p>\n\n<hr>\n\n<p>Please review the Unexpected Status and update the records accordingly.</p>\n\n<p><b>PHARMA ORDER MANAGEMENT SYSTEM</b></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        928,
+        448
+      ],
+      "id": "6dcff50d-95c5-409f-9190-c5e326a549ea",
+      "name": "Send a message6",
+      "webhookId": "f1923f3a-7def-4381-a0c6-8b952b4900eb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "98a51f73-884e-427f-b5d2-6a7ecc1a9f32",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "YOUR_N8N_INSTANCE_ID"
+  },
+  "nodeGroups": [],
+  "id": "3QtDhGxo8yhNJzhb",
+  "tags": []
+}
